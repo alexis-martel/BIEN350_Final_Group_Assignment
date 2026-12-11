@@ -4,6 +4,13 @@ eegEO = load('EEG_EO_Group5.mat');
 %% Part (c) 
 
 fs = ALLEEG.srate; %fs = 250
+function idx = getChannelIndices(chanlocs, targetLabels)
+    allLabels = strtrim({chanlocs.labels});
+    idx = zeros(1, numel(targetLabels));
+    for k = 1:numel(targetLabels)
+        idx(k) = find(strcmpi(allLabels, targetLabels{k}), 1);
+    end
+end
 selectedChannels = {'TP7', 'TP8', 'Oz', 'Fz'};
 channelsEC = getChannelIndices(eegEC.ALLEEG.chanlocs, selectedChannels);
 channelsEO = getChannelIndices(eegEO.ALLEEG.chanlocs, selectedChannels);
