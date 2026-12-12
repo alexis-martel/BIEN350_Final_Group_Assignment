@@ -4,11 +4,10 @@ eegEO = load('EEG_EO_Group5.mat');
 fs = 250; % Hertz
 delta_t = 30; % Seconds
 time_axis = 1:delta_t*fs;
-
-%% Part (a)
 channelsEC = [44, 48, 25, 5]; % In order: [TP7, TP8, Oz, Fz]
 channelsEO = [44, 48, 25, 5]; % In order: [TP7, TP8, Oz, Fz]
 
+%% Part (a) (i)
 % Signal and spectra plots
 function[]=plotSignalAndSpectra(eeg, channels, fs, time_axis)
 t = (time_axis - 1) / fs;
@@ -105,10 +104,30 @@ end
 plotSignalAndSpectra(eegEC, channelsEC, fs, time_axis);
 plotSignalAndSpectra(eegEO, channelsEO, fs, time_axis);
 
+%% Part (a) (ii)
 % PSD approximation with different time windows
-function[]=plotPSDForInterval(eeg, time, channel)
+channel = 5; % Fz
+times = [10, 20, 30, 40, 50, 120];
+
+function[]=plotPSDForInterval(eeg, timeSeconds, channel, channelName, subplotRow, totalRows, fs)
+time_axis = 1:timeSeconds*fs;
+subplot(totalRows, 1, subplotRow);
+[pxx, f] = pwelch(eeg.ALLEEG.data(channel, time_axis), [], [], [], fs);
+plot(f, pxx)
+title("Welch's PSD estimate of channel " + channelName + " with \Deltat=" + timeSeconds + " s")
+xlabel("Frequency (Hz)")
+ylabel("log(Magnitude)")
+yscale log
 
 end
+
+figure
+totalRows = numel(times);
+for k = 1:totalRows
+    plotPSDForInterval(eegEO, times(k), channel, "Fz (Frontal lobe)", k, totalRows, fs)
+end
+
+
 
 %% Part (b)
 delta_pass = [0.5, 4];
