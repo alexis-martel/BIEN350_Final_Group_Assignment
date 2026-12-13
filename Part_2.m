@@ -122,3 +122,41 @@ xlim([0 0.5]); ylim([0 1]);
 xlabel('Frequency (Hz)'); ylabel('Magnitude-Squared Coherence');
 title('Coherence Between Mean ABP and CBFV for 6 Minute Segment');
 grid on;
+
+% Part d: Estimate frequency response for three segments
+[transferFunction, responseFrequency] = tfestimate(meanAbpSegment, meanCbfSegment, [], [], [], 1);
+secondStartIndex = 4*segmentLength + 1;
+secondEndIndex = 5*segmentLength;
+secondAbpSegment = mean_abp(secondStartIndex:secondEndIndex);
+secondCbfSegment = mean_cbf(secondStartIndex:secondEndIndex);
+[secondTransferFunction, secondResponseFrequency] = tfestimate(secondAbpSegment, secondCbfSegment, [], [], [], 1);
+thirdStartIndex = 5*segmentLength + 1;
+thirdEndIndex = 6*segmentLength;
+thirdAbpSegment = mean_abp(thirdStartIndex:thirdEndIndex);
+thirdCbfSegment = mean_cbf(thirdStartIndex:thirdEndIndex);
+[thirdTransferFunction, thirdResponseFrequency] = tfestimate(thirdAbpSegment, thirdCbfSegment, [], [], [], 1);
+
+% Part d: Plot frequency responses for three segments
+figure;
+subplot(2,1,1);
+plot(responseFrequency, 20*log10(abs(transferFunction)), 'DisplayName','1st Segment');
+hold on;
+plot(secondResponseFrequency, 20*log10(abs(secondTransferFunction)),'DisplayName','2nd Segment');
+hold on;
+plot(thirdResponseFrequency, 20*log10(abs(thirdTransferFunction)),'DisplayName','3rd Segment');
+xlim([0 0.5]); grid on;
+xlabel('Frequency (Hz)'); ylabel('Magnitude (dB)');
+title('Estimated ABP-to-CBFV Magnitude Response for 3 Time Segments');
+legend('Location', 'southwest');
+hold off;
+subplot(2,1,2);
+plot(responseFrequency, unwrap(angle(transferFunction)) * 180/pi, 'DisplayName','1st Segment');
+hold on;
+plot(secondResponseFrequency, unwrap(angle(secondTransferFunction)) * 180/pi, 'DisplayName','2nd Segment');
+hold on;
+plot(thirdResponseFrequency, unwrap(angle(thirdTransferFunction)) * 180/pi, 'DisplayName','3rd Segment');
+xlim([0 0.5]); grid on;
+xlabel('Frequency (Hz)'); ylabel('Phase (degrees)');
+title('Estimated ABP-to-CBFV Phase Response for 3 Time Segments');
+legend('Location', 'southwest');
+hold off;
