@@ -84,3 +84,41 @@ xlabel('Frequency (Hz)');
 ylabel('Power/Frequency (dB/Hz)');
 title("Filtered CBFV PSD with Welch's Method");
 grid on;
+
+% Part c: Extract 6 minutes
+mean_abp = Mean_CBF_ABP.mean_abp;
+mean_cbf = Mean_CBF_ABP.mean_cbf;
+segmentLength = 6*60*1; % 6 *60s * 1 Hz (360 samples, 6 min at 1Hz)
+startIndex = 2*segmentLength + 1;
+endIndex = 3*segmentLength;
+meanAbpSegment = mean_abp(startIndex:endIndex);
+meanCbfSegment = mean_cbf(startIndex:endIndex);
+tMean = (startIndex-1: endIndex-1); % start at t = 720s, end at t = 1079s --> 360 points (6 min)
+figure;
+plot(tMean, meanAbpSegment); hold on;
+plot(tMean, meanCbfSegment); hold off;
+xlabel('Time (s)'); ylabel('Mean Amplitude')
+legend('Mean ABP (mm Hg)', 'Mean CBFV (cm/s)', 'Location', 'southwest');
+title('Six-Minute Mean ABP and CBFV Segment');
+grid on;
+
+%Part c: 6 min segment spectra
+figure;
+[pxxMeanAbp, fMean] = pwelch(meanAbpSegment, [], [], [], 1);
+plot(fMean, 10*log10(pxxMeanAbp));
+hold on;
+[pxxMeanCbf, fMeanCbf] = pwelch(meanCbfSegment, [], [], [], 1);
+plot(fMeanCbf, 10*log10(pxxMeanCbf));
+title('Six-Minute Mean ABP and CBFV Spectra'); grid on;
+xlim([0 0.5]); %Since the fs = 1Hz then we can only see spectrum up to 0.5 Hz
+xlabel('Frequency (Hz)'); ylabel('Power/Frequency (dB/Hz)');
+legend('Mean ABP (mm Hg)', 'Mean CBFV (cm/s)', 'Location', 'best');
+hold off;
+% Part c: Coherence for 6 minute segment
+[coherence, coherenceFrequency] = mscohere(meanAbpSegment, meanCbfSegment, [], [], [], 1);
+figure;
+plot(coherenceFrequency, coherence);
+xlim([0 0.5]); ylim([0 1]);
+xlabel('Frequency (Hz)'); ylabel('Magnitude-Squared Coherence');
+title('Coherence Between Mean ABP and CBFV for 6 Minute Segment');
+grid on;
