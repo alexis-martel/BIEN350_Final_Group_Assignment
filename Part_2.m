@@ -66,7 +66,7 @@ grid on;
 [peakCorrelation, peakIndex] = max(c);
 peakLag = lag(peakIndex) / fs; % peakLag = 0.0650 seconds
 
-%plot spectra of filtered ABP and CBFV signals
+% Part b: Plot spectra of filtered ABP and CBFV signals
 figure;
 subplot(2,1,1);
 [pxx_abpFiltered, f_abpFiltered] = pwelch(abpFiltered, [], [], [], fs);
@@ -129,11 +129,13 @@ secondStartIndex = 4*segmentLength + 1;
 secondEndIndex = 5*segmentLength;
 secondAbpSegment = mean_abp(secondStartIndex:secondEndIndex);
 secondCbfSegment = mean_cbf(secondStartIndex:secondEndIndex);
+tMean2 = (secondStartIndex-1: secondEndIndex-1);
 [secondTransferFunction, secondResponseFrequency] = tfestimate(secondAbpSegment, secondCbfSegment, [], [], [], 1);
 thirdStartIndex = 5*segmentLength + 1;
 thirdEndIndex = 6*segmentLength;
 thirdAbpSegment = mean_abp(thirdStartIndex:thirdEndIndex);
 thirdCbfSegment = mean_cbf(thirdStartIndex:thirdEndIndex);
+tMean3 = (thirdStartIndex-1: thirdEndIndex-1);
 [thirdTransferFunction, thirdResponseFrequency] = tfestimate(thirdAbpSegment, thirdCbfSegment, [], [], [], 1);
 
 % Part d: Plot frequency responses for three segments
@@ -160,3 +162,43 @@ xlabel('Frequency (Hz)'); ylabel('Phase (degrees)');
 title('Estimated ABP-to-CBFV Phase Response for 3 Time Segments');
 legend('Location', 'southwest');
 hold off;
+
+% Part e: Calculate ifft of segments
+transferFunction_full = [transferFunction; conj(transferFunction(end-1:-1:2))]; % tfestimate returns onesided signal so I need to form a 2 sided spectrum
+impulseResponse1 = ifft(transferFunction_full, 'symmetric');
+h = circshift(impulseResponse1, N/2); % lag 0 now at index N/2+1
+mean_cbf_output1 = conv(meanAbpSegment, h, 'same');
+figure;
+subplot(3,1,1);
+plot(tMean,mean_cbf_output1, 'DisplayName', 'Predicted CBFV'); hold on;
+plot(tMean, meanCbfSegment, 'DisplayName', 'Actual CBFV'); hold off;
+xlabel('Time (s)'); ylabel('Mean Amplitude')
+legend('Location', 'southwest');
+title('Predicted vs. Actual CBFV for First Six Minute Segment');
+grid on;
+
+% Part e: Second segment
+secondTransferFunction_full = [secondTransferFunction; conj(secondTransferFunction(end-1:-1:2))]; % tfestimate returns onesided signal so I need to form a 2 sided spectrum
+impulseResponse2 = ifft(secondTransferFunction_full, 'symmetric');
+h2 = circshift(impulseResponse2, N/2); % lag 0 now at index N/2+1
+mean_cbf_output2 = conv(secondAbpSegment, h2, 'same');
+subplot(3,1,2);
+plot(tMean2, mean_cbf_output2, 'DisplayName', 'Predicted CBFV'); hold on;
+plot(tMean2, secondCbfSegment, 'DisplayName', 'Actual CBFV'); hold off;
+xlabel('Time (s)'); ylabel('Mean Amplitude');
+legend('Location', 'southwest');
+title('Predicted vs. Actual CBFV for Second Six-Minute Segment');
+grid on;
+
+%Part e: Third segment
+thirdTransferFunction_full = [thirdTransferFunction; conj(thirdTransferFunction(end-1:-1:2))]; % tfestimate returns onesided signal so I need to form a 2 sided spectrum
+impulseResponse3 = ifft(thirdTransferFunction_full, 'symmetric');
+h3 = circshift(impulseResponse3, N/2); % lag 0 now at index N/2+1
+mean_cbf_output3 = conv(thirdAbpSegment, h3, 'same');
+subplot(3,1,3);
+plot(tMean3, mean_cbf_output3, 'DisplayName', 'Predicted CBFV'); hold on;
+plot(tMean3, thirdCbfSegment, 'DisplayName', 'Actual CBFV'); hold off;
+xlabel('Time (s)'); ylabel('Mean Amplitude');
+legend('Location', 'southwest');
+title('Predicted vs. Actual CBFV for Third Six-Minute Segment');
+grid on;
