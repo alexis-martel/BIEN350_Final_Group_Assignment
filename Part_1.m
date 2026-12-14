@@ -118,7 +118,6 @@ title("Welch's PSD estimate of channel " + channelName + " with \Deltat=" + time
 xlabel("Frequency (Hz)")
 ylabel("log(Magnitude)")
 yscale log
-
 end
 
 figure
@@ -135,3 +134,56 @@ theta_pass = [4, 8];
 alpha_pass = [8, 15];
 beta_pass = [15, 32];
 gamma_pass = [32, 45];
+
+function[]=plotFilterAndBand(eeg, timeSeconds, channel, channelName, componentName, fs, cutoffs, subplotRow, totalRows, name)
+delta_f = max(0.25*cutoffs(1), 2.0); % As recommended by Widmann et al. (2015)
+if cutoffs(1) - delta_f/2 <= 0
+    fc = (cutoffs(2) + delta_f/2) / (fs/2); % Per Widmann et al. (2015), use a lowpass filter for delta component
+else
+    fc = [cutoffs(1) - delta_f/2, cutoffs(1) + delta_f/2]; % Adjust cutoffs for MATLAB's default filter behaviour
+end
+
+M = ceil(3.3 * fs / delta_f); % Round M to nearest whole value
+M = M + mod(M, 2); % Ensure M is even
+b = fir1(M, fc / (fs/2));
+y = filtfilt(b, 1, double(eeg.ALLEEG.data(channel, :)));
+
+% Plot magnitude response
+subplot(totalRows, 3, (subplotRow-1)*3 + 1)
+[H, f] = freqz(b, 1, [], fs);
+mag = 20*log10(abs(H));
+plot(f, mag)
+title("Magnitude response of filter for " + componentName + " component, applied on channel " + channelName)
+xlabel('Frequency (Hz)')
+ylabel('Gain (dB)')
+% Plot phase response
+subplot(totalRows, 3, (subplotRow-1)*3 + 2)
+phase = rad2deg(unwrap(angle(H)));
+plot(f, phase)
+title("Phase response of filter for " + componentName + " component, applied on channel " + channelName)
+xlabel('Frequency (Hz)')
+ylabel('Phase (deg)')
+% Plot `timeSeconds`-long preview of the filtered signal
+subplot(totalRows, 3, (subplotRow-1)*3 + 3)
+nSamples = timeSeconds * fs;
+t = (0:nSamples - 1) / fs;
+plot(t, y(1:nSamples), 'DisplayName', name)
+title("Resulting signal for " + componentName + " component from channel " + channelName)
+xlabel('Time (s)')
+ylabel('Amplitude')
+legend
+hold on
+end
+% Eyes open
+figure
+plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\delta", fs, delta_pass, 1, 5, "EO")
+plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\theta", fs, theta_pass, 2, 5, "EO")
+plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\alpha", fs, alpha_pass, 3, 5, "EO")
+plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\beta", fs, beta_pass, 4, 5, "EO")
+plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\gamma", fs, gamma_pass, 5, 5, "EO")
+% Eyes closed
+plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\delta", fs, delta_pass, 1, 5, "EC")
+plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\theta", fs, theta_pass, 2, 5, "EC")
+plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\alpha", fs, alpha_pass, 3, 5, "EC")
+plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\beta", fs, beta_pass, 4, 5, "EC")
+plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\gamma", fs, gamma_pass, 5, 5, "EC")
