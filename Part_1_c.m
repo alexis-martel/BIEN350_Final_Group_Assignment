@@ -151,7 +151,7 @@ for k = 1:nCh
     hold off
     
     title(sprintf('Residuals - %s', selectedChannels{k}))
-    xlabel('log_{10}(f) (Hz)')
+    xlabel('log_{10}(f)')
     ylabel('Residual (Power/Hz)')
     legend(sprintf('EC (R^2 = %.2f)', R2_ec(k)), ...
            sprintf('EO (R^2 = %.2f)', R2_eo(k)), ...
@@ -198,3 +198,72 @@ end
 end
 
 %% Part (d)
+
+%Quantifying vigilance
+%{ 
+Selected channels are O2,Oz and F3,F4. 
+Ratio of alpha/delta+theta+alpha was used to quantify vigilance.
+%}
+
+fs = 250;                 % Sampling rate (Hz)
+win = 3 * fs;             % 3-second window in samples
+step = win;               % Non-overlapping 3-second steps
+vigilanceChannels = {'O2', 'Oz', 'F3', 'F4'};
+
+nEpochs = floor(min(size(eegEC.ALLEEG.data, 2), size(eegEO.ALLEEG.data, 2)) / step);
+nCh = numel(vigilanceChannels);
+
+smoothWin = 5; % Moving average over 5 epochs
+
+idxP_EC = getChannelIndices(eegEC.ALLEEG.chanlocs, {'O2', 'Oz'});
+idxF_EC = getChannelIndices(eegEC.ALLEEG.chanlocs, {'F3', 'F4'});
+
+idxP_EO = getChannelIndices(eegEO.ALLEEG.chanlocs, {'O2', 'Oz'});
+idxF_EO = getChannelIndices(eegEO.ALLEEG.chanlocs, {'F3', 'F4'});
+
+% --- Eyes Closed (EC) ---
+[pEC, tEC] = getRatioSeries(eegEC.ALLEEG.data, idxP_EC, win, step, fs, smoothWin);
+[fEC, ~]   = getRatioSeries(eegEC.ALLEEG.data, idxF_EC, win, step, fs, smoothWin);
+
+figure;
+plot(tEC, pEC, '-o', tEC, fEC, '-s');
+grid on;
+xlabel('Time (s)');
+ylabel('Vigilance Index');
+ylim([0,1]);
+title('Eyes Closed (EC)');
+legend('O2, Oz', 'F3, F4', 'Location', 'best');
+
+% --- Eyes Open (EO) ---
+[pEO, tEO] = getRatioSeries(eegEO.ALLEEG.data, idxP_EO, win, step, fs, smoothWin);
+[fEO, ~]   = getRatioSeries(eegEO.ALLEEG.data, idxF_EO, win, step, fs, smoothWin);
+
+figure;
+plot(tEO, pEO, '-o', tEO, fEO, '-s');
+grid on;
+xlabel('Time (s)');
+ylabel('Vigilance Index');
+ylim([0,1]);
+title('Eyes Open (EO)');
+legend('O2, Oz', 'F3, F4 (Frontal)', 'Location', 'best');
+
+function [rSmooth, t] = getRatioSeries(data, chIdx, win, step, fs, smoothWin)
+    data = double(data);
+    nEp = floor((size(data, 2) - win) / step) + 1;
+    rCh = zeros(numel(chIdx), nEp);
+    
+    for c = 1:numel(chIdx)
+        sig = data(chIdx(c), :);
+        for ep = 1:nEp
+            i1 = (ep - 1) * step + 1;
+            [pxx, f] = pwelch(sig(i1:i1+win-1), hann(win), [], [], fs);
+            pa = trapz(f(f >= 8 & f <= 12), pxx(f >= 8 & f <= 12));
+            pTotal = trapz(f(f >= 2 & f <= 12), ...
+               pxx(f >= 2 & f <= 12));
+            rCh(c, ep) = pa / pTotal;
+        end
+    end
+    
+    rSmooth = movmean(mean(rCh, 1), smoothWin);
+    t = (((0:nEp-1) * step) + win/2) / fs;
+end
