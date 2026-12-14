@@ -10,65 +10,90 @@ channelsEO = getChannelIndices(eegEO.ALLEEG.chanlocs, selectedChannels);
 % Log-log spectra -----------
 win = hamming(2*fs); % overlapping window
 
-% Eyes Closed (EC)
+%TP7
 figure
 [pxx_ec_tp7, f] = pwelch(double(eegEC.ALLEEG.data(channelsEC(1), :)), win, [], [], fs);
 subplot(2, 2, 1)
 loglog(f, pxx_ec_tp7)
-title("Log-Log PSD EC - TP7")
+title("Log-Log PSD - TP7")
 xlabel("Frequency (Hz)")
 ylabel("PSD (\muV^2/Hz)")
+ylim([1e-6 1e2])
+hold on
+[pxx_eo_tp7, ~] = pwelch(double(eegEO.ALLEEG.data(channelsEO(1), :)), win, [], [], fs);
+subplot(2, 2, 1)
+loglog(f, pxx_eo_tp7)
+title("Log-Log PSD - TP7")
+xlabel("Frequency (Hz)")
+ylabel("PSD (\muV^2/Hz)")
+ylim([1e-6 1e2])
+legend(sprintf('EC'), ...
+       sprintf('EO'), ...
+       'Location', 'southwest')
+hold off
 
+%TP8
 [pxx_ec_tp8, ~] = pwelch(double(eegEC.ALLEEG.data(channelsEC(2), :)), win, [], [], fs);
 subplot(2, 2, 2)
 loglog(f, pxx_ec_tp8)
-title("Log-Log PSD EC - TP8")
+title("Log-Log PSD - TP8")
 xlabel("Frequency (Hz)")
 ylabel("PSD (\muV^2/Hz)")
+ylim([1e-6 1e2])
+hold on 
+[pxx_eo_tp8, ~] = pwelch(double(eegEO.ALLEEG.data(channelsEO(2), :)), win, [], [], fs);
+subplot(2, 2, 2)
+loglog(f, pxx_eo_tp8)
+title("Log-Log PSD - TP8")
+xlabel("Frequency (Hz)")
+ylabel("PSD (\muV^2/Hz)")
+ylim([1e-6 1e2])
+legend(sprintf('EC'), ...
+       sprintf('EO'), ...
+       'Location', 'southwest')
+hold off
 
+%Oz
 [pxx_ec_oz, ~] = pwelch(double(eegEC.ALLEEG.data(channelsEC(3), :)), win, [], [], fs);
 subplot(2, 2, 3)
 loglog(f, pxx_ec_oz)
 title("Log-Log PSD EC - Oz")
 xlabel("Frequency (Hz)")
 ylabel("PSD (\muV^2/Hz)")
-
-[pxx_ec_fz, ~] = pwelch(double(eegEC.ALLEEG.data(channelsEC(4), :)), win, [], [], fs);
-subplot(2, 2, 4)
-loglog(f, pxx_ec_fz)
-title("Log-Log PSD EC - Fz")
-xlabel("Frequency (Hz)")
-ylabel("PSD (\muV^2/Hz)")
-
-% Eyes Open (EO)
-figure
-[pxx_eo_tp7, ~] = pwelch(double(eegEO.ALLEEG.data(channelsEO(1), :)), win, [], [], fs);
-subplot(2, 2, 1)
-loglog(f, pxx_eo_tp7)
-title("Log-Log PSD EO - TP7")
-xlabel("Frequency (Hz)")
-ylabel("PSD (\muV^2/Hz)")
-
-[pxx_eo_tp8, ~] = pwelch(double(eegEO.ALLEEG.data(channelsEO(2), :)), win, [], [], fs);
-subplot(2, 2, 2)
-loglog(f, pxx_eo_tp8)
-title("Log-Log PSD EO - TP8")
-xlabel("Frequency (Hz)")
-ylabel("PSD (\muV^2/Hz)")
-
+ylim([1e-6 1e2])
+hold on
 [pxx_eo_oz, ~] = pwelch(double(eegEO.ALLEEG.data(channelsEO(3), :)), win, [], [], fs);
 subplot(2, 2, 3)
 loglog(f, pxx_eo_oz)
 title("Log-Log PSD EO - Oz")
 xlabel("Frequency (Hz)")
 ylabel("PSD (\muV^2/Hz)")
+ylim([1e-6 1e2])
+legend(sprintf('EC'), ...
+       sprintf('EO'), ...
+       'Location', 'southwest')
+hold off
 
+%Fz
+[pxx_ec_fz, ~] = pwelch(double(eegEC.ALLEEG.data(channelsEC(4), :)), win, [], [], fs);
+subplot(2, 2, 4)
+loglog(f, pxx_ec_fz)
+title("Log-Log PSD EC - Fz")
+xlabel("Frequency (Hz)")
+ylabel("PSD (\muV^2/Hz)")
+ylim([1e-6 1e2])
+hold on
 [pxx_eo_fz, ~] = pwelch(double(eegEO.ALLEEG.data(channelsEO(4), :)), win, [], [], fs);
 subplot(2, 2, 4)
 loglog(f, pxx_eo_fz)
 title("Log-Log PSD EO - Fz")
 xlabel("Frequency (Hz)")
 ylabel("PSD (\muV^2/Hz)")
+ylim([1e-6 1e2])
+legend(sprintf('EC'), ...
+       sprintf('EO'), ...
+       'Location', 'southwest')
+hold off
 
 % Save all 8 PSDs + frequency vector for Python (specparam)
 save('psd_ec_eo.mat', 'f', ...
