@@ -4,105 +4,73 @@ eegEO = load('EEG_EO_Group5.mat');
 fs = 250; % Hertz
 delta_t = 30; % Seconds
 time_axis = 1:delta_t*fs;
-channelsEC = [44, 48, 25, 5]; % In order: [TP7, TP8, Oz, Fz]
-channelsEO = [44, 48, 25, 5]; % In order: [TP7, TP8, Oz, Fz]
 
 %% Part (a) (i)
+channelsEC = [44, 48, 25, 5]; % In order: [TP7, TP8, Oz, Fz]
+channelsEO = [44, 48, 25, 5]; % In order: [TP7, TP8, Oz, Fz]
+channelNames = [
+    "TP7 (Left temporal lobe)", ...
+    "TP8 (Right temporal lobe)", ...
+    "Oz (Occipital lobe)", ...
+    "Fz (Frontal lobe)"
+];
 % Signal and spectra plots
-function[]=plotSignalAndSpectra(eeg, channels, fs, time_axis)
-t = (time_axis - 1) / fs;
-figure
-
-% Time series plots
-subplot(3, 4, 1)
-plot(t, eeg.ALLEEG.data(channels(1),time_axis));
-title("Channel TP7 (Left temporal lobe)")
+function[]=plotTimeSeriesForChannel(eeg, channel, channelName, subplotIndex, totalCols, t, time_axis, name)
+subplot(3, totalCols, subplotIndex);
+plot(t, eeg.ALLEEG.data(channel, time_axis), "DisplayName", name);
+title("Channel " + channelName)
 xlabel("Time (s)")
-
-subplot(3, 4, 2)
-plot(t, eeg.ALLEEG.data(channels(2),time_axis));
-title("Channel TP8 (Right temporal lobe)")
-xlabel("Time (s)")
-
-subplot(3, 4, 3)
-plot(t, eeg.ALLEEG.data(channels(3),time_axis));
-title("Channel Oz (Occipital lobe)")
-xlabel("Time (s)")
-
-subplot(3, 4, 4)
-plot(t, eeg.ALLEEG.data(channels(4),time_axis));
-title("Channel Fz (Frontal lobe)")
-xlabel("Time (s)")
-
-% Periodogram plots
-subplot(3, 4, 5)
-[pxx, f] = periodogram(eeg.ALLEEG.data(channels(1),time_axis), [], [], fs);
-plot(f, pxx);
-title("Periodogram of channel TP7 (Left temporal lobe)")
-xlabel("Frequency (Hz)")
-ylabel("log(Magnitude)")
-yscale log
-
-subplot(3, 4, 6)
-[pxx, f] = periodogram(eeg.ALLEEG.data(channels(2),time_axis), [], [], fs);
-plot(f, pxx);
-title("Periodogram of channel TP8 (Right temporal lobe)")
-xlabel("Frequency (Hz)")
-ylabel("log(Magnitude)")
-yscale log
-
-subplot(3, 4, 7)
-[pxx, f] = periodogram(eeg.ALLEEG.data(channels(3),time_axis), [], [], fs);
-plot(f, pxx);
-title("Periodogram of channel Oz (Occipital lobe)")
-xlabel("Frequency (Hz)")
-ylabel("log(Magnitude)")
-yscale log
-
-subplot(3, 4, 8)
-[pxx, f] = periodogram(eeg.ALLEEG.data(channels(4),time_axis), [], [], fs);
-plot(f, pxx);
-title("Periodogram of channel Fz (Frontal lobe)")
-xlabel("Frequency (Hz)")
-ylabel("log(Magnitude)")
-yscale log
-
-% Welch's method plots
-subplot(3, 4, 9)
-[pxx, f] = pwelch(eeg.ALLEEG.data(channels(1),time_axis), [], [], [], fs);
-plot(f, pxx);
-title("Welch's PSD estimate of channel TP7 (Left temporal lobe)")
-xlabel("Frequency (Hz)")
-ylabel("log(Magnitude)")
-yscale log
-
-subplot(3, 4, 10)
-[pxx, f] = pwelch(eeg.ALLEEG.data(channels(2),time_axis), [], [], [], fs);
-plot(f, pxx);
-title("Welch's PSD estimate of channel TP8 (Right temporal lobe)")
-xlabel("Frequency (Hz)")
-ylabel("log(Magnitude)")
-yscale log
-
-subplot(3, 4, 11)
-[pxx, f] = pwelch(eeg.ALLEEG.data(channels(3),time_axis), [], [], [], fs);
-plot(f, pxx);
-title("Welch's PSD estimate of channel Oz (Occipital lobe)")
-xlabel("Frequency (Hz)")
-ylabel("log(Magnitude)")
-yscale log
-
-subplot(3, 4, 12)
-[pxx, f] = pwelch(eeg.ALLEEG.data(channels(4),time_axis), [], [], [], fs);
-plot(f, pxx);
-title("Welch's PSD estimate of channel Fz (Frontal lobe)")
-xlabel("Frequency (Hz)")
-ylabel("log(Magnitude)")
-yscale log
+legend
 end
 
-plotSignalAndSpectra(eegEC, channelsEC, fs, time_axis);
-plotSignalAndSpectra(eegEO, channelsEO, fs, time_axis);
+function[]=plotPeriodogramForChannel(eeg, channel, channelName, subplotIndex, totalCols, fs, time_axis, name)
+subplot(3, totalCols, subplotIndex);
+[pxx, f] = periodogram(eeg.ALLEEG.data(channel, time_axis), [], [], fs);
+plot(f, pxx, "DisplayName", name);
+title("Periodogram of channel " + channelName)
+xlabel("Frequency (Hz)")
+ylabel("log(Magnitude)")
+yscale log
+legend
+end
+
+function[]=plotWelchForChannel(eeg, channel, channelName, subplotIndex, totalCols, fs, time_axis, name)
+subplot(3, totalCols, subplotIndex);
+[pxx, f] = pwelch(eeg.ALLEEG.data(channel, time_axis), [], [], [], fs);
+plot(f, pxx, "DisplayName", name);
+title("Welch's PSD estimate of channel " + channelName)
+xlabel("Frequency (Hz)")
+ylabel("log(Magnitude)")
+yscale log
+legend
+end
+
+function[]=plotSignalAndSpectra(eeg, channels, channelNames, fs, time_axis, name)
+t = (time_axis - 1) / fs;
+totalCols = numel(channels);
+
+% Time series plots
+for k = 1:totalCols
+    plotTimeSeriesForChannel(eeg, channels(k), channelNames(k), k, totalCols, t, time_axis, name)
+    hold on
+end
+
+% Periodogram plots
+for k = 1:totalCols
+    plotPeriodogramForChannel(eeg, channels(k), channelNames(k), totalCols + k, totalCols, fs, time_axis, name)
+    hold on
+end
+
+% Welch's method plots
+for k = 1:totalCols
+    plotWelchForChannel(eeg, channels(k), channelNames(k), 2 * totalCols + k, totalCols, fs, time_axis, name)
+    hold on
+end
+end
+
+figure
+plotSignalAndSpectra(eegEC, channelsEC, channelNames, fs, time_axis, "EC");
+plotSignalAndSpectra(eegEO, channelsEO, channelNames, fs, time_axis, "EO");
 
 %% Part (a) (ii)
 % PSD approximation with different time windows
