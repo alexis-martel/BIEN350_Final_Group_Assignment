@@ -56,15 +56,17 @@ legend('Filtered ABP', 'Filtered CBFV');
 title('Filtered ABP and CBFV Signals')
 grid on;
 % Compute cross correlation between filtered ABP and CBFV signals
-[c, lag] = xcorr(abpFiltered, cbfFiltered, 'normalized');
+maxlag = 2*fs; %restrict the plot to +-2 second since 1 heart beat is ~1 s
+[c, lag] = xcorr(abpFiltered, cbfFiltered, maxlag, 'normalized');
+[peakC, idx] = max(c);
+peakLag = lag(idx)/fs;
+%display(peakLag); peakLag = 0.0650 s
 figure;
 plot(lag/fs, c);
 xlabel('Lag (s)');
 ylabel('Normalized Cross-Correlation');
 title('Cross-Correlation of Filtered ABP and CBFV');
 grid on;
-[peakCorrelation, peakIndex] = max(c);
-peakLag = lag(peakIndex) / fs; % peakLag = 0.0650 seconds
 
 % Part b: Plot spectra of filtered ABP and CBFV signals
 figure;
