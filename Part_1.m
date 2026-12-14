@@ -150,22 +150,26 @@ y = filtfilt(b, 1, double(eeg.ALLEEG.data(channel, :)));
 
 % Plot magnitude response
 subplot(totalRows, 3, (subplotRow-1)*3 + 1)
-title("Magnitude response of filter for " + componentName + " component, applied on channel " + channelName)
 [H, f] = freqz(b, 1, [], fs);
 mag = 20*log10(abs(H));
 plot(f, mag)
+title("Magnitude response of filter for " + componentName + " component, applied on channel " + channelName)
+xlabel('Frequency (Hz)')
+ylabel('Gain (dB)')
 
 % Plot phase response
 subplot(totalRows, 3, (subplotRow-1)*3 + 2)
-title("Phase response of filter for " + componentName + " component, applied on channel " + channelName)
 phase = rad2deg(unwrap(angle(H)));
 plot(f, phase)
+title("Phase response of filter for " + componentName + " component, applied on channel " + channelName)
+xlabel('Frequency (Hz)')
+ylabel('Phase (deg)')
 % Plot `timeSeconds`-long preview of the filtered signal
 subplot(totalRows, 3, (subplotRow-1)*3 + 3)
-title("Resulting signal for " + componentName + " component from channel " + channelName)
 nSamples = timeSeconds * fs;
 t = (0:nSamples - 1) / fs;
 plot(t, y(1:nSamples))
+title("Resulting signal for " + componentName + " component from channel " + channelName)
 xlabel('Time (s)')
 ylabel('Amplitude')
 end
