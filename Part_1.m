@@ -15,56 +15,62 @@ channelNames = [
     "Fz (Frontal lobe)"
 ];
 % Signal and spectra plots
-function[]=plotTimeSeriesForChannel(eeg, channel, channelName, subplotIndex, totalCols, t, time_axis)
+function[]=plotTimeSeriesForChannel(eeg, channel, channelName, subplotIndex, totalCols, t, time_axis, name)
 subplot(3, totalCols, subplotIndex);
-plot(t, eeg.ALLEEG.data(channel, time_axis));
+plot(t, eeg.ALLEEG.data(channel, time_axis), "DisplayName", name);
 title("Channel " + channelName)
 xlabel("Time (s)")
+legend
 end
 
-function[]=plotPeriodogramForChannel(eeg, channel, channelName, subplotIndex, totalCols, fs, time_axis)
+function[]=plotPeriodogramForChannel(eeg, channel, channelName, subplotIndex, totalCols, fs, time_axis, name)
 subplot(3, totalCols, subplotIndex);
 [pxx, f] = periodogram(eeg.ALLEEG.data(channel, time_axis), [], [], fs);
-plot(f, pxx);
+plot(f, pxx, "DisplayName", name);
 title("Periodogram of channel " + channelName)
 xlabel("Frequency (Hz)")
 ylabel("log(Magnitude)")
 yscale log
+legend
 end
 
-function[]=plotWelchForChannel(eeg, channel, channelName, subplotIndex, totalCols, fs, time_axis)
+function[]=plotWelchForChannel(eeg, channel, channelName, subplotIndex, totalCols, fs, time_axis, name)
 subplot(3, totalCols, subplotIndex);
 [pxx, f] = pwelch(eeg.ALLEEG.data(channel, time_axis), [], [], [], fs);
-plot(f, pxx);
+plot(f, pxx, "DisplayName", name);
 title("Welch's PSD estimate of channel " + channelName)
 xlabel("Frequency (Hz)")
 ylabel("log(Magnitude)")
 yscale log
+legend
 end
 
-function[]=plotSignalAndSpectra(eeg, channels, channelNames, fs, time_axis)
+function[]=plotSignalAndSpectra(eeg, channels, channelNames, fs, time_axis, name)
 t = (time_axis - 1) / fs;
-figure
 totalCols = numel(channels);
 
 % Time series plots
 for k = 1:totalCols
-    plotTimeSeriesForChannel(eeg, channels(k), channelNames(k), k, totalCols, t, time_axis)
+    plotTimeSeriesForChannel(eeg, channels(k), channelNames(k), k, totalCols, t, time_axis, name)
+    hold on
 end
 
 % Periodogram plots
 for k = 1:totalCols
-    plotPeriodogramForChannel(eeg, channels(k), channelNames(k), totalCols + k, totalCols, fs, time_axis)
+    plotPeriodogramForChannel(eeg, channels(k), channelNames(k), totalCols + k, totalCols, fs, time_axis, name)
+    hold on
 end
 
 % Welch's method plots
 for k = 1:totalCols
-    plotWelchForChannel(eeg, channels(k), channelNames(k), 2 * totalCols + k, totalCols, fs, time_axis)
+    plotWelchForChannel(eeg, channels(k), channelNames(k), 2 * totalCols + k, totalCols, fs, time_axis, name)
+    hold on
 end
 end
 
-plotSignalAndSpectra(eegEC, channelsEC, channelNames, fs, time_axis);
-plotSignalAndSpectra(eegEO, channelsEO, channelNames, fs, time_axis);
+figure
+plotSignalAndSpectra(eegEC, channelsEC, channelNames, fs, time_axis, "EC");
+plotSignalAndSpectra(eegEO, channelsEO, channelNames, fs, time_axis, "EO");
 
 %% Part (a) (ii)
 % PSD approximation with different time windows
