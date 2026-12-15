@@ -14,17 +14,20 @@ channelNames = [
     "Oz (Occipital lobe)", ...
     "Fz (Frontal lobe)"
 ];
+
 % Signal and spectra plots
-function[]=plotTimeSeriesForChannel(eeg, channel, channelName, subplotIndex, totalCols, t, time_axis, name)
-subplot(3, totalCols, subplotIndex);
+function [] = plotTimeSeriesForChannel(eeg, channel, channelName, subplotIndex, t, time_axis, name, figHandle)
+figure(figHandle)
+subplot(3, 1, subplotIndex);
 plot(t, eeg.ALLEEG.data(channel, time_axis), "DisplayName", name);
 title("Channel " + channelName)
 xlabel("Time (s)")
 legend
 end
 
-function[]=plotPeriodogramForChannel(eeg, channel, channelName, subplotIndex, totalCols, fs, time_axis, name)
-subplot(3, totalCols, subplotIndex);
+function [] = plotPeriodogramForChannel(eeg, channel, channelName, subplotIndex, fs, time_axis, name, figHandle)
+figure(figHandle)
+subplot(3, 1, subplotIndex);
 [pxx, f] = periodogram(eeg.ALLEEG.data(channel, time_axis), [], [], fs);
 plot(f, pxx, "DisplayName", name);
 title("Periodogram of channel " + channelName)
@@ -34,8 +37,9 @@ yscale log
 legend
 end
 
-function[]=plotWelchForChannel(eeg, channel, channelName, subplotIndex, totalCols, fs, time_axis, name)
-subplot(3, totalCols, subplotIndex);
+function [] = plotWelchForChannel(eeg, channel, channelName, subplotIndex, fs, time_axis, name, figHandle)
+figure(figHandle)
+subplot(3, 1, subplotIndex);
 [pxx, f] = pwelch(eeg.ALLEEG.data(channel, time_axis), [], [], [], fs);
 plot(f, pxx, "DisplayName", name);
 title("Welch's PSD estimate of channel " + channelName)
@@ -45,32 +49,33 @@ yscale log
 legend
 end
 
-function[]=plotSignalAndSpectra(eeg, channels, channelNames, fs, time_axis, name)
+function [] = plotSignalAndSpectra(eeg, channels, channelNames, fs, time_axis, name, figs)
 t = (time_axis - 1) / fs;
-totalCols = numel(channels);
+numChannels = numel(channels);
 
-% Time series plots
-for k = 1:totalCols
-    plotTimeSeriesForChannel(eeg, channels(k), channelNames(k), k, totalCols, t, time_axis, name)
+for k = 1:numChannels
+    % Time series plot
+    plotTimeSeriesForChannel(eeg, channels(k), channelNames(k), 1, t, time_axis, name, figs(k))
     hold on
-end
 
-% Periodogram plots
-for k = 1:totalCols
-    plotPeriodogramForChannel(eeg, channels(k), channelNames(k), totalCols + k, totalCols, fs, time_axis, name)
+    % Periodogram plot
+    plotPeriodogramForChannel(eeg, channels(k), channelNames(k), 2, fs, time_axis, name, figs(k))
     hold on
-end
 
-% Welch's method plots
-for k = 1:totalCols
-    plotWelchForChannel(eeg, channels(k), channelNames(k), 2 * totalCols + k, totalCols, fs, time_axis, name)
+    % Welch's method plot
+    plotWelchForChannel(eeg, channels(k), channelNames(k), 3, fs, time_axis, name, figs(k))
     hold on
 end
 end
 
-figure
-plotSignalAndSpectra(eegEC, channelsEC, channelNames, fs, time_axis, "EC");
-plotSignalAndSpectra(eegEO, channelsEO, channelNames, fs, time_axis, "EO");
+numChannels = numel(channelsEC);
+figs = gobjects(1, numChannels);
+for k = 1:numChannels
+    figs(k) = figure;
+end
+
+plotSignalAndSpectra(eegEC, channelsEC, channelNames, fs, time_axis, "EC", figs);
+plotSignalAndSpectra(eegEO, channelsEO, channelNames, fs, time_axis, "EO", figs);
 
 %% Part (a) (ii)
 % PSD approximation with different time windows
@@ -103,12 +108,12 @@ alpha_pass = [8, 15];
 beta_pass = [15, 32];
 gamma_pass = [32, 45];
 
-function[]=plotFilterAndBand(eeg, timeSeconds, channel, channelName, componentName, fs, cutoffs, subplotRow, totalRows, name)
+function [] = plotFilterAndBand(eeg, timeSeconds, channel, channelName, componentName, fs, cutoffs, subplotRow, totalRows, name, figFilter, figSignal)
 delta_f = max(0.25*cutoffs(1), 2.0); % As recommended by Widmann et al. (2015)
 if cutoffs(1) - delta_f/2 <= 0
     fc = (cutoffs(2) + delta_f/2) / (fs/2); % Per Widmann et al. (2015), use a lowpass filter for delta component
 else
-    fc = [cutoffs(1) - delta_f/2, cutoffs(1) + delta_f/2]; % Adjust cutoffs for MATLAB's default filter behaviour
+    fc = [cutoffs(1) - delta_f/2, cutoffs(2) + delta_f/2]; % Adjust cutoffs for MATLAB's default filter behaviour
 end
 
 M = ceil(3.3 * fs / delta_f); % Round M to nearest whole value
@@ -117,22 +122,27 @@ b = fir1(M, fc / (fs/2));
 y = filtfilt(b, 1, double(eeg.ALLEEG.data(channel, :)));
 
 % Plot magnitude response
-subplot(totalRows, 3, (subplotRow-1)*3 + 1)
+figure(figFilter)
+subplot(totalRows, 2, (subplotRow-1)*2 + 1)
 [H, f] = freqz(b, 1, [], fs);
 mag = 20*log10(abs(H));
 plot(f, mag)
-title("Magnitude response of filter for " + componentName + " component, applied on channel " + channelName)
+title("Magnitude response of filter for " + componentName + " component")
 xlabel('Frequency (Hz)')
 ylabel('Gain (dB)')
+
 % Plot phase response
-subplot(totalRows, 3, (subplotRow-1)*3 + 2)
+figure(figFilter)
+subplot(totalRows, 2, (subplotRow-1)*2 + 2)
 phase = rad2deg(unwrap(angle(H)));
 plot(f, phase)
-title("Phase response of filter for " + componentName + " component, applied on channel " + channelName)
+title("Phase response of filter for " + componentName + " component")
 xlabel('Frequency (Hz)')
 ylabel('Phase (deg)')
+
 % Plot `timeSeconds`-long preview of the filtered signal
-subplot(totalRows, 3, (subplotRow-1)*3 + 3)
+figure(figSignal)
+subplot(totalRows, 1, subplotRow)
 nSamples = timeSeconds * fs;
 t = (0:nSamples - 1) / fs;
 plot(t, y(1:nSamples), 'DisplayName', name)
@@ -142,16 +152,20 @@ ylabel('Amplitude')
 legend
 hold on
 end
+
+figFilter = figure;
+figSignal = figure;
+
 % Eyes open
-figure
-plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\delta", fs, delta_pass, 1, 5, "EO")
-plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\theta", fs, theta_pass, 2, 5, "EO")
-plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\alpha", fs, alpha_pass, 3, 5, "EO")
-plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\beta", fs, beta_pass, 4, 5, "EO")
-plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\gamma", fs, gamma_pass, 5, 5, "EO")
+plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\delta", fs, delta_pass, 1, 5, "EO", figFilter, figSignal)
+plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\theta", fs, theta_pass, 2, 5, "EO", figFilter, figSignal)
+plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\alpha", fs, alpha_pass, 3, 5, "EO", figFilter, figSignal)
+plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\beta", fs, beta_pass, 4, 5, "EO", figFilter, figSignal)
+plotFilterAndBand(eegEO, 30, 5, "Fz (Frontal lobe)", "\gamma", fs, gamma_pass, 5, 5, "EO", figFilter, figSignal)
+
 % Eyes closed
-plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\delta", fs, delta_pass, 1, 5, "EC")
-plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\theta", fs, theta_pass, 2, 5, "EC")
-plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\alpha", fs, alpha_pass, 3, 5, "EC")
-plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\beta", fs, beta_pass, 4, 5, "EC")
-plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\gamma", fs, gamma_pass, 5, 5, "EC")
+plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\delta", fs, delta_pass, 1, 5, "EC", figFilter, figSignal)
+plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\theta", fs, theta_pass, 2, 5, "EC", figFilter, figSignal)
+plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\alpha", fs, alpha_pass, 3, 5, "EC", figFilter, figSignal)
+plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\beta", fs, beta_pass, 4, 5, "EC", figFilter, figSignal)
+plotFilterAndBand(eegEC, 30, 5, "Fz (Frontal lobe)", "\gamma", fs, gamma_pass, 5, 5, "EC", figFilter, figSignal)
