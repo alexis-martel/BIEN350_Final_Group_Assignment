@@ -21,6 +21,7 @@ figure(figHandle)
 subplot(3, 1, subplotIndex);
 plot(t, eeg.ALLEEG.data(channel, time_axis), "DisplayName", name);
 title("Channel " + channelName)
+ylabel("Amplitude (\muV)")
 xlabel("Time (s)")
 legend
 end
@@ -153,7 +154,7 @@ legend
 hold on
 end
 
-figFilter = figure;
+figFilter = figure();
 figSignal = figure;
 
 % Eyes open
