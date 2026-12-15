@@ -149,7 +149,7 @@ t = (0:nSamples - 1) / fs;
 plot(t, y(1:nSamples), 'DisplayName', name)
 title("Resulting signal for " + componentName + " component from channel " + channelName)
 xlabel('Time (s)')
-ylabel('Amplitude')
+ylabel('Amplitude (\muV)')
 legend
 hold on
 end
