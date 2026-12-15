@@ -163,25 +163,27 @@ for k = 1:nCh
 
     subplot(2, 2, k)
 
-    plot(x, res_ec{k}, '.-')
+    semilogx(10.^x, res_ec{k}, '.-')
     hold on
-    plot(x, res_eo{k}, '.-')
+    semilogx(10.^x, res_eo{k}, '.-')
 
     yline(0, 'k--', 'HandleVisibility', 'off')
+    ylim([-1, 1.1])
+    xlim([2 40])
+    xticks([2 5 10 20 40])
     hold off
 
     title(sprintf('Residuals - %s', selectedChannels{k}))
-    xlabel('log_{10}(f / 1 Hz)')
+    xlabel('Frequency (Hz, log scale)')
     ylabel('Log_{10} PSD Residual')
 
     legend(sprintf('EC (R^2 = %.2f)', R2_ec(k)), ...
            sprintf('EO (R^2 = %.2f)', R2_eo(k)), ...
            'Location', 'northwest')
-
     grid on
 end
 
-sgtitle('Residuals of Aperiodic Spectral Fitting')
+sgtitle('Linear Regression Aperiodic Fit Residuals')
 
 % d) Absolute power calculation 
 bands = [4 8; 8 13; 13 30]; % Theta, Alpha, Beta
