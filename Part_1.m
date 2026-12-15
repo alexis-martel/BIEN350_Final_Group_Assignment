@@ -113,7 +113,7 @@ delta_f = max(0.25*cutoffs(1), 2.0); % As recommended by Widmann et al. (2015)
 if cutoffs(1) - delta_f/2 <= 0
     fc = (cutoffs(2) + delta_f/2) / (fs/2); % Per Widmann et al. (2015), use a lowpass filter for delta component
 else
-    fc = [cutoffs(1) - delta_f/2, cutoffs(1) + delta_f/2]; % Adjust cutoffs for MATLAB's default filter behaviour
+    fc = [cutoffs(1) - delta_f/2, cutoffs(2) + delta_f/2]; % Adjust cutoffs for MATLAB's default filter behaviour
 end
 
 M = ceil(3.3 * fs / delta_f); % Round M to nearest whole value
