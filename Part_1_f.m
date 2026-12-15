@@ -63,17 +63,12 @@ end
 function [featMat, meta] = extractWindowFeatures(x, fs, win_time, step_time, labelEO, delta_pass, theta_pass, alpha_pass, beta_pass, gamma_pass)
     x = double(x);
     if size(x, 1) < size(x, 2)
-        x = x.'; % Convert [channels x samples] -> [samples x channels]
+        x = x.'; % [channels * samples] to [samples * channels]
     end
 
     win_len = round(win_time * fs);
     step_len = round(step_time * fs);
     [N_max, ~] = size(x);
-
-    if N_max < win_len
-        error('Signal length (%d samples) is shorter than one window (%d samples).', N_max, win_len);
-    end
-
     n_win = floor((N_max - win_len) / step_len) + 1;
     featMat = zeros(n_win, 6);
     meta.winStartSample = zeros(n_win, 1);
@@ -115,9 +110,7 @@ cohens_d = zeros(nBands, 1);
 for b = 1:nBands
     xb = X_log(:, b);
     oofProb = zeros(numel(y), 1);
-
-    % Effect size between EC (y == 0) and EO (y == 1) in log-power (dB)
-    xEC = xb(y == 0);
+    xEC = xb(y == 0); % Effect size between EC (y == 0) and EO (y == 1) in log-power (dB)
     xEO = xb(y == 1);
     meanDiff_dB(b) = mean(xEC) - mean(xEO);
 
@@ -142,7 +135,6 @@ for b = 1:nBands
     [~, ~, ~, auc(b)] = perfcurve(y, oofProb, 1);
 end
 
-results = table(bandNames.', acc, auc, meanDiff_dB, cohens_d, ...
-    'VariableNames', {'Band', 'CV_Accuracy', 'CV_AUC', 'EC_minus_EO_dB', 'Cohens_d'});
+results = table(bandNames.', acc, auc, meanDiff_dB, cohens_d, 'VariableNames', {'Band', 'CV_Accuracy', 'CV_AUC', 'EC_minus_EO_dB', 'Cohens_d'});
 results = sortrows(results, 'CV_AUC', 'descend');
 disp(results);
