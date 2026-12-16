@@ -35,7 +35,7 @@ plot(f, pxx, "DisplayName", name);
 title("Periodogram of channel " + channelName)
 xlabel("Frequency (Hz)")
 ylabel("log(Magnitude)")
-ylim([10^-10, 10^0.2])
+ylim([10^-10, 10^2])
 yscale log
 legend
 end
@@ -48,7 +48,7 @@ plot(f, pxx, "DisplayName", name);
 title("Welch's PSD estimate of channel " + channelName)
 xlabel("Frequency (Hz)")
 ylabel("log(Magnitude)")
-ylim([10^-10, 10^0.2])
+ylim([10^-10, 10^2])
 yscale log
 legend
 end
