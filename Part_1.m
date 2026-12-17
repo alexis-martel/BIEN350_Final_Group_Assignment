@@ -22,6 +22,7 @@ subplot(3, 1, subplotIndex);
 plot(t, eeg.ALLEEG.data(channel, time_axis), "DisplayName", name);
 title("Channel " + channelName)
 ylabel("Amplitude (\muV)")
+ylim([-25, 25])
 xlabel("Time (s)")
 legend
 end
@@ -34,6 +35,7 @@ plot(f, pxx, "DisplayName", name);
 title("Periodogram of channel " + channelName)
 xlabel("Frequency (Hz)")
 ylabel("log(Magnitude)")
+ylim([10^-10, 10^2])
 yscale log
 legend
 end
@@ -46,6 +48,7 @@ plot(f, pxx, "DisplayName", name);
 title("Welch's PSD estimate of channel " + channelName)
 xlabel("Frequency (Hz)")
 ylabel("log(Magnitude)")
+ylim([10^-10, 10^2])
 yscale log
 legend
 end
@@ -150,6 +153,7 @@ plot(t, y(1:nSamples), 'DisplayName', name)
 title("Resulting signal for " + componentName + " component from channel " + channelName)
 xlabel('Time (s)')
 ylabel('Amplitude (\muV)')
+ylim([-3, 3])
 legend
 hold on
 end

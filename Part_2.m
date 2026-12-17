@@ -16,7 +16,7 @@ xlim([0 5]);
 xlabel('Time (s)');
 ylabel('Normalized Amplitude (z-score)')
 title('Normalized ABP and CBFV Time Series Data')
-legend('ABP (mm Hg)', 'CBFV (cm/s)');
+legend('ABP', 'CBFV');
 grid on;
 
 
@@ -33,7 +33,7 @@ grid on;
 
 subplot(2,1,2);
 [pxx_Cbf, f_Cbf] = pwelch(cbf, [], [], [], fs);
-plot(f_Cbf, 10*log10(pxx_Cbf));
+plot(f_Cbf, 10*log10(pxx_Cbf), 'Color','#D95319');
 xlim([0 10]);
 xlabel('Frequency (Hz)');
 ylabel('Power/Frequency (dB/Hz)');
@@ -47,11 +47,11 @@ abpFiltered = filtfilt(sos, 1, abp);
 cbfFiltered = filtfilt(sos, 1, cbf);
 % Plot filtered ABP and CBFV signals
 figure;
-plot(t_abp, abpFiltered); hold on;
-plot(t_cbf, cbfFiltered); hold off;
+plot(t_abp, zscore(abpFiltered)); hold on;
+plot(t_cbf, zscore(cbfFiltered)); hold off;
 xlim([100 120]);
 xlabel('Time (s)');
-ylabel('Filtered Amplitude');
+ylabel('Normalized Amplitude (z-score)');
 legend('Filtered ABP', 'Filtered CBFV');
 title('Filtered ABP and CBFV Signals')
 grid on;
@@ -80,7 +80,7 @@ title("Filtered ABP PSD with Welch's Method");
 grid on;
 subplot(2,1,2);
 [pxx_cbfFiltered, f_cbfFiltered] = pwelch(cbfFiltered, [], [], [], fs);
-plot(f_cbfFiltered, 10*log10(pxx_cbfFiltered));
+plot(f_cbfFiltered, 10*log10(pxx_cbfFiltered),'Color','#D95319');
 xlim([0.5 10]);
 xlabel('Frequency (Hz)');
 ylabel('Power/Frequency (dB/Hz)');
@@ -99,9 +99,10 @@ tMean = (startIndex-1: endIndex-1); % start at t = 720s, end at t = 1079s --> 36
 figure;
 plot(tMean, meanAbpSegment); hold on;
 plot(tMean, meanCbfSegment); hold off;
-xlabel('Time (s)'); ylabel('Mean Amplitude')
-legend('Mean ABP (mm Hg)', 'Mean CBFV (cm/s)', 'Location', 'southwest');
-title('Six-Minute Mean ABP and CBFV Segment');
+xlim([startIndex-1 endIndex-1]);
+xlabel('Time (s)'); ylabel('Variability Amplitude')
+legend('Mean ABP', 'Mean CBFV', 'Location', 'southwest');
+title('Six-Minute Segment of Variability ABP and CBFV Signals');
 grid on;
 
 %Part c: 6 min segment spectra
@@ -111,10 +112,10 @@ plot(fMean, 10*log10(pxxMeanAbp));
 hold on;
 [pxxMeanCbf, fMeanCbf] = pwelch(meanCbfSegment, [], [], [], 1);
 plot(fMeanCbf, 10*log10(pxxMeanCbf));
-title('Six-Minute Mean ABP and CBFV Spectra'); grid on;
+title('Spectra of Six-Minute ABP and CBFV Signals'); grid on;
 xlim([0 0.5]); %Since the fs = 1Hz then we can only see spectrum up to 0.5 Hz
 xlabel('Frequency (Hz)'); ylabel('Power/Frequency (dB/Hz)');
-legend('Mean ABP (mm Hg)', 'Mean CBFV (cm/s)', 'Location', 'best');
+legend('Mean ABP', 'Mean CBFV', 'Location', 'best');
 hold off;
 % Part c: Coherence for 6 minute segment
 [coherence, coherenceFrequency] = mscohere(meanAbpSegment, meanCbfSegment, [], [], [], 1);
@@ -122,7 +123,7 @@ figure;
 plot(coherenceFrequency, coherence);
 xlim([0 0.5]); ylim([0 1]);
 xlabel('Frequency (Hz)'); ylabel('Magnitude-Squared Coherence');
-title('Coherence Between Mean ABP and CBFV for 6 Minute Segment');
+title('Coherence Between Spectra of Six-minute ABP and CBFV Signals');
 grid on;
 
 % Part d: Estimate frequency response for three segments
@@ -166,6 +167,8 @@ legend('Location', 'southwest');
 hold off;
 
 % Part e: Calculate ifft of segments
+% Part e: First segment
+N  = min(numel(abp), numel(cbf));
 transferFunction_full = [transferFunction; conj(transferFunction(end-1:-1:2))]; % tfestimate returns onesided signal so I need to form a 2 sided spectrum
 impulseResponse1 = ifft(transferFunction_full, 'symmetric');
 h = circshift(impulseResponse1, N/2); % lag 0 now at index N/2+1
@@ -174,7 +177,8 @@ figure;
 subplot(3,1,1);
 plot(tMean,mean_cbf_output1, 'DisplayName', 'Predicted CBFV'); hold on;
 plot(tMean, meanCbfSegment, 'DisplayName', 'Actual CBFV'); hold off;
-xlabel('Time (s)'); ylabel('Mean Amplitude')
+xlim([startIndex-1 endIndex-1]);
+xlabel('Time (s)'); ylabel('Variability Amplitude')
 legend('Location', 'southwest');
 title('Predicted vs. Actual CBFV for First Six Minute Segment');
 grid on;
@@ -187,8 +191,9 @@ mean_cbf_output2 = conv(secondAbpSegment, h2, 'same');
 subplot(3,1,2);
 plot(tMean2, mean_cbf_output2, 'DisplayName', 'Predicted CBFV'); hold on;
 plot(tMean2, secondCbfSegment, 'DisplayName', 'Actual CBFV'); hold off;
-xlabel('Time (s)'); ylabel('Mean Amplitude');
+xlabel('Time (s)'); ylabel('Variability Amplitude');
 legend('Location', 'southwest');
+xlim([secondStartIndex-1 secondEndIndex-1]);
 title('Predicted vs. Actual CBFV for Second Six-Minute Segment');
 grid on;
 
@@ -200,7 +205,8 @@ mean_cbf_output3 = conv(thirdAbpSegment, h3, 'same');
 subplot(3,1,3);
 plot(tMean3, mean_cbf_output3, 'DisplayName', 'Predicted CBFV'); hold on;
 plot(tMean3, thirdCbfSegment, 'DisplayName', 'Actual CBFV'); hold off;
-xlabel('Time (s)'); ylabel('Mean Amplitude');
+xlabel('Time (s)'); ylabel('Variability Amplitude');
 legend('Location', 'southwest');
+xlim([thirdStartIndex-1 thirdEndIndex-1]);
 title('Predicted vs. Actual CBFV for Third Six-Minute Segment');
 grid on;
